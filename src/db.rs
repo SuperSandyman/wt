@@ -1,4 +1,4 @@
-use anyhow::{bail, Context, Result};
+use anyhow::{Context, Result, bail};
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::Path;
@@ -31,8 +31,8 @@ pub(crate) struct CopyResult {
 
 pub(crate) fn load_db(meta_dir: &Path) -> Result<Db> {
     let db_path = meta_dir.join("db.json");
-    let content = fs::read_to_string(&db_path)
-        .with_context(|| format!("read db {}", db_path.display()))?;
+    let content =
+        fs::read_to_string(&db_path).with_context(|| format!("read db {}", db_path.display()))?;
     let db: Db = serde_json::from_str(&content)
         .with_context(|| format!("parse db {}", db_path.display()))?;
     if db.version != DB_VERSION {

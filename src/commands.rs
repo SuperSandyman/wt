@@ -1,14 +1,14 @@
-use anyhow::{bail, Context, Result};
+use anyhow::{Context, Result, bail};
 use chrono::Utc;
 use serde::Serialize;
 use std::collections::{HashMap, HashSet};
 use std::fs;
 
 use crate::config::{
-    apply_cli_overrides, apply_env_overrides, load_config, resolve_meta_subdir, Config,
+    Config, apply_cli_overrides, apply_env_overrides, load_config, resolve_meta_subdir,
 };
 use crate::copy::apply_copy_preset;
-use crate::db::{load_db, save_db, Db, DbWorktree, DB_VERSION};
+use crate::db::{DB_VERSION, Db, DbWorktree, load_db, save_db};
 use crate::git::{
     git_branch_exists, list_git_worktrees, resolve_anchor, resolve_git_common_dir, run_git,
     run_remove_guards,
@@ -260,9 +260,18 @@ pub(crate) fn cmd_list(cli: &crate::Cli, json: bool, verbose: bool) -> Result<()
                     }
                 })
             );
-            println!("derived-from: {}", item.derived_from.unwrap_or_else(|| "-".into()));
-            println!("created-at: {}", item.created_at.unwrap_or_else(|| "-".into()));
-            println!("copy-preset: {}", item.copy_preset.unwrap_or_else(|| "-".into()));
+            println!(
+                "derived-from: {}",
+                item.derived_from.unwrap_or_else(|| "-".into())
+            );
+            println!(
+                "created-at: {}",
+                item.created_at.unwrap_or_else(|| "-".into())
+            );
+            println!(
+                "copy-preset: {}",
+                item.copy_preset.unwrap_or_else(|| "-".into())
+            );
             if item.missing {
                 println!("status: missing");
             }

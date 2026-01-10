@@ -1,4 +1,4 @@
-use anyhow::{bail, Context, Result};
+use anyhow::{Context, Result, bail};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::env;
@@ -109,7 +109,11 @@ struct RemovePartial {
     require_clean_worktree: Option<bool>,
 }
 
-pub(crate) fn load_config(meta_dir: &Path, cli: &crate::Cli, allow_missing: bool) -> Result<Config> {
+pub(crate) fn load_config(
+    meta_dir: &Path,
+    cli: &crate::Cli,
+    allow_missing: bool,
+) -> Result<Config> {
     let config_path = meta_dir.join("config.toml");
     if !config_path.exists() {
         if allow_missing {

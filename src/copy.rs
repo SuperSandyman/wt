@@ -1,4 +1,4 @@
-use anyhow::{bail, Context, Result};
+use anyhow::{Context, Result, bail};
 use std::fs;
 use std::path::Path;
 
@@ -42,8 +42,7 @@ fn copy_path(src: &Path, dest: &Path, overwrite: bool) -> Result<String> {
     if dest.exists() && !overwrite {
         return Ok("skip".to_string());
     }
-    let metadata = fs::symlink_metadata(src)
-        .with_context(|| format!("stat {}", src.display()))?;
+    let metadata = fs::symlink_metadata(src).with_context(|| format!("stat {}", src.display()))?;
     if metadata.file_type().is_symlink() {
         bail!("symlink copy not supported: {}", src.display());
     }
@@ -51,8 +50,7 @@ fn copy_path(src: &Path, dest: &Path, overwrite: bool) -> Result<String> {
         copy_dir_recursive(src, dest, overwrite)?;
     } else {
         if let Some(parent) = dest.parent() {
-            fs::create_dir_all(parent)
-                .with_context(|| format!("create {}", parent.display()))?;
+            fs::create_dir_all(parent).with_context(|| format!("create {}", parent.display()))?;
         }
         fs::copy(src, dest).with_context(|| format!("copy {}", src.display()))?;
     }
@@ -65,8 +63,8 @@ fn copy_dir_recursive(src: &Path, dest: &Path, overwrite: bool) -> Result<()> {
         let entry = entry?;
         let path = entry.path();
         let dest_path = dest.join(entry.file_name());
-        let metadata = fs::symlink_metadata(&path)
-            .with_context(|| format!("stat {}", path.display()))?;
+        let metadata =
+            fs::symlink_metadata(&path).with_context(|| format!("stat {}", path.display()))?;
         if metadata.file_type().is_symlink() {
             bail!("symlink copy not supported: {}", path.display());
         }
@@ -76,8 +74,7 @@ fn copy_dir_recursive(src: &Path, dest: &Path, overwrite: bool) -> Result<()> {
             if dest_path.exists() && !overwrite {
                 continue;
             }
-            fs::copy(&path, &dest_path)
-                .with_context(|| format!("copy {}", path.display()))?;
+            fs::copy(&path, &dest_path).with_context(|| format!("copy {}", path.display()))?;
         }
     }
     Ok(())
