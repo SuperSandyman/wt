@@ -63,6 +63,9 @@ enum Commands {
         #[arg(long)]
         dry_run: bool,
     },
+    Open {
+        name: String,
+    },
 }
 
 fn main() -> Result<()> {
@@ -107,5 +110,6 @@ fn main() -> Result<()> {
             *no_guard,
         ),
         Commands::Prune { dry_run } => commands::cmd_prune(&cli, *dry_run),
+        Commands::Open { name } => commands::cmd_open(&cli, name),
     }
 }

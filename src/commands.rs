@@ -3,6 +3,7 @@ use chrono::Utc;
 use serde::Serialize;
 use std::collections::{HashMap, HashSet};
 use std::fs;
+use std::process::Command;
 
 use crate::config::{
     Config, apply_cli_overrides, apply_env_overrides, load_config, resolve_meta_subdir,
@@ -445,5 +446,33 @@ pub(crate) fn cmd_prune(cli: &crate::Cli, dry_run: bool) -> Result<()> {
     } else {
         println!("pruned stale db entries: {}", removed.join(", "));
     }
+    Ok(())
+}
+
+pub(crate) fn cmd_open(cli: &crate::Cli, name: &str) -> Result<()> {
+    let anchor = resolve_anchor()?;
+    let git_common = resolve_git_common_dir(&anchor)?;
+    let meta_subdir = resolve_meta_subdir(cli)?;
+    let meta_dir = git_common.join(&meta_subdir);
+
+    let db = load_db(&meta_dir)?;
+    let entry = db
+        .worktrees
+        .iter()
+        .find(|wt| wt.name == name)
+        .with_context(|| format!("worktree not found: {name}"))?;
+
+    if !std::path::Path::new(&entry.path).exists() {
+        bail!("worktree path not found on disk: {}", entry.path);
+    }
+
+    let status = Command::new("code")
+        .arg(&entry.path)
+        .status()
+        .with_context(|| format!("run code {}", entry.path))?;
+    if !status.success() {
+        bail!("failed to open VS Code for {}", entry.path);
+    }
+
     Ok(())
 }

@@ -4,7 +4,7 @@ Git worktree を「名前付き」で管理するための小さなCLIです。
 `wt init` でリポジトリにメタ情報（設定/DB）を作成し、`wt add` で `git worktree add` を実行して worktree を増やします。
 
 - バイナリ名: `wt`
-- サブコマンド: `init`, `add`, `list`, `path`, `rm`, `prune`
+- サブコマンド: `init`, `add`, `list`, `path`, `rm`, `prune`, `open`
 
 ## 前提
 
@@ -130,6 +130,15 @@ wt prune
 ```bash
 wt prune --dry-run
 ```
+
+### VS Codeで開く
+
+```bash
+wt open <name>
+```
+
+DBに登録された `<name>` のworktreeパスを `code` コマンドで開きます。
+`code` がパスに通っている必要があります。
 
 ## 設定
 
