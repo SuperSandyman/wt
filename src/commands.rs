@@ -14,7 +14,7 @@ use crate::git::{
     git_branch_exists, list_git_worktrees, resolve_anchor, resolve_git_common_dir, run_git,
     run_remove_guards,
 };
-use crate::util::{ensure_valid_name, lock_meta, write_new_file};
+use crate::util::{ensure_valid_name, lock_meta, sanitize_dir_name, write_new_file};
 
 const DEFAULT_REMOTE: &str = "origin";
 
@@ -107,7 +107,8 @@ pub(crate) fn cmd_add(
     let worktrees_root = anchor.join(&config.paths.worktrees_dir);
     fs::create_dir_all(&worktrees_root)
         .with_context(|| format!("create worktrees dir {}", worktrees_root.display()))?;
-    let wt_path = worktrees_root.join(name);
+    let sanitized_dir_name = sanitize_dir_name(name);
+    let wt_path = worktrees_root.join(&sanitized_dir_name);
     if wt_path.exists() {
         bail!("worktree path already exists: {}", wt_path.display());
     }

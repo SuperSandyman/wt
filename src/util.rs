@@ -8,10 +8,20 @@ pub(crate) fn ensure_valid_name(name: &str) -> Result<()> {
     if name.is_empty() {
         bail!("name cannot be empty");
     }
-    if name.contains('/') || name.contains('\\') {
-        bail!("name cannot contain path separators");
-    }
     Ok(())
+}
+
+pub(crate) fn sanitize_dir_name(name: &str) -> String {
+    name.chars()
+        .map(|ch| if is_invalid_dir_char(ch) { '-' } else { ch })
+        .collect()
+}
+
+fn is_invalid_dir_char(ch: char) -> bool {
+    matches!(
+        ch,
+        '/' | '\\' | ':' | '*' | '?' | '"' | '<' | '>' | '|' | '\0'
+    ) || ch.is_control()
 }
 
 pub(crate) fn lock_meta(meta_dir: &Path) -> Result<File> {
