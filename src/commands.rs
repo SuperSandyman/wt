@@ -401,6 +401,65 @@ pub(crate) fn cmd_rm(
     Ok(())
 }
 
+pub(crate) fn cmd_nuke(
+    cli: &crate::Cli,
+    name: &str,
+    remote: Option<&str>,
+    force: bool,
+    no_guard: bool,
+) -> Result<()> {
+    let anchor = resolve_anchor()?;
+    let git_common = resolve_git_common_dir(&anchor)?;
+    let meta_subdir = resolve_meta_subdir(cli)?;
+    let meta_dir = git_common.join(&meta_subdir);
+
+    let config = load_config(&meta_dir, cli, false)?;
+
+    let _lock = lock_meta(&meta_dir)?;
+    let mut db = load_db(&meta_dir)?;
+    let entry_index = db
+        .worktrees
+        .iter()
+        .position(|wt| wt.name == name)
+        .with_context(|| format!("worktree not found: {name}"))?;
+    let entry = db.worktrees[entry_index].clone();
+
+    let git_worktrees = list_git_worktrees(&anchor)?;
+    let git_entry = git_worktrees
+        .iter()
+        .find(|wt| wt.path == entry.path)
+        .with_context(|| format!("worktree path not found in git: {}", entry.path))?;
+
+    if !no_guard && !force {
+        run_remove_guards(&config, &entry, git_entry, &git_worktrees)?;
+    }
+
+    let mut args = vec!["worktree", "remove"];
+    if force {
+        args.push("--force");
+    }
+    args.push(&entry.path);
+    run_git(&args, Some(&anchor))?;
+
+    db.worktrees.remove(entry_index);
+    save_db(&meta_dir, &db)?;
+
+    let branch_name = git_entry
+        .branch
+        .as_deref()
+        .context("branch name required to delete branch")?;
+    run_git(&["branch", "-D", branch_name], Some(&anchor))?;
+
+    let remote_name = remote.unwrap_or(DEFAULT_REMOTE);
+    run_git(
+        &["push", remote_name, "--delete", branch_name],
+        Some(&anchor),
+    )?;
+
+    println!("nuked {}", entry.path);
+    Ok(())
+}
+
 pub(crate) fn cmd_prune(cli: &crate::Cli, dry_run: bool) -> Result<()> {
     let anchor = resolve_anchor()?;
     let git_common = resolve_git_common_dir(&anchor)?;

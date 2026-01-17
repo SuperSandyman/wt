@@ -59,6 +59,15 @@ enum Commands {
         #[arg(long)]
         no_guard: bool,
     },
+    Nuke {
+        name: String,
+        #[arg(long)]
+        remote: Option<String>,
+        #[arg(long)]
+        force: bool,
+        #[arg(long)]
+        no_guard: bool,
+    },
     Prune {
         #[arg(long)]
         dry_run: bool,
@@ -111,5 +120,11 @@ fn main() -> Result<()> {
         ),
         Commands::Prune { dry_run } => commands::cmd_prune(&cli, *dry_run),
         Commands::Open { name } => commands::cmd_open(&cli, name),
+        Commands::Nuke {
+            name,
+            remote,
+            force,
+            no_guard,
+        } => commands::cmd_nuke(&cli, name, remote.as_deref(), *force, *no_guard),
     }
 }

@@ -4,7 +4,7 @@ Git worktreeを「名前付き」で管理する小さなCLIです。
 `wt init`でメタ情報（設定/DB）を作成し、`wt add`でworktreeを増やします。
 
 - バイナリ名: `wt`
-- サブコマンド: `init`, `add`, `list`, `path`, `rm`, `prune`, `open`（詳細は`--help`）
+- サブコマンド: `init`, `add`, `list`, `path`, `rm`, `nuke`, `prune`, `open`（詳細は`--help`）
 
 ## 前提
 
@@ -50,6 +50,12 @@ wt path <name>
 
 ```bash
 wt rm <name>
+```
+
+nuke (worktree + local/remote branch):
+
+```bash
+wt nuke <name>
 ```
 
 prune:
