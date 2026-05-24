@@ -64,8 +64,8 @@ fn resolve_sources(anchor: &Path, item: &str) -> Result<Vec<PathBuf>> {
         // include dotfiles such as ".env"
         require_literal_leading_dot: false,
     };
-    for entry in glob_with(&pattern_str, options)
-        .with_context(|| format!("invalid copy pattern: {item}"))?
+    for entry in
+        glob_with(&pattern_str, options).with_context(|| format!("invalid copy pattern: {item}"))?
     {
         let path = entry.with_context(|| format!("glob failed: {item}"))?;
         sources.push(path);

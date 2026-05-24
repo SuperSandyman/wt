@@ -77,7 +77,11 @@ pub(crate) fn run_git(args: &[&str], cwd: Option<&Path>) -> Result<String> {
 }
 
 pub(crate) fn resolve_anchor() -> Result<PathBuf> {
-    let output = run_git(&["rev-parse", "--show-toplevel"], None)?;
+    resolve_anchor_from(None)
+}
+
+pub(crate) fn resolve_anchor_from(start_dir: Option<&Path>) -> Result<PathBuf> {
+    let output = run_git(&["rev-parse", "--show-toplevel"], start_dir)?;
     Ok(PathBuf::from(output))
 }
 

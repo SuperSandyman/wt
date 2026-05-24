@@ -3,6 +3,7 @@ use chrono::Utc;
 use serde::Serialize;
 use std::collections::{HashMap, HashSet};
 use std::fs;
+use std::path::Path;
 use std::process::Command;
 
 use crate::config::{
@@ -11,8 +12,8 @@ use crate::config::{
 use crate::copy::apply_copy_preset;
 use crate::db::{DB_VERSION, Db, DbWorktree, load_db, save_db};
 use crate::git::{
-    git_branch_exists, list_git_worktrees, resolve_anchor, resolve_git_common_dir, run_git,
-    run_remove_guards,
+    git_branch_exists, list_git_worktrees, resolve_anchor, resolve_anchor_from,
+    resolve_git_common_dir, run_git, run_remove_guards,
 };
 use crate::util::{ensure_valid_name, lock_meta, sanitize_dir_name, write_new_file};
 
@@ -68,6 +69,7 @@ pub(crate) fn cmd_add(
     copy: Option<&str>,
     no_copy: bool,
     branch_template_override: Option<&str>,
+    start_dir: Option<&str>,
 ) -> Result<()> {
     ensure_valid_name(name)?;
     if detach && branch.is_some() {
@@ -77,7 +79,7 @@ pub(crate) fn cmd_add(
         bail!("--no-copy cannot be used with --copy");
     }
 
-    let anchor = resolve_anchor()?;
+    let anchor = resolve_anchor_from(start_dir.map(Path::new))?;
     let git_common = resolve_git_common_dir(&anchor)?;
     let meta_subdir = resolve_meta_subdir(cli)?;
     let meta_dir = git_common.join(&meta_subdir);

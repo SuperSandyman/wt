@@ -36,6 +36,8 @@ enum Commands {
         no_copy: bool,
         #[arg(long)]
         branch_template: Option<String>,
+        #[arg(long)]
+        start_dir: Option<String>,
     },
     List {
         #[arg(long)]
@@ -90,6 +92,7 @@ fn main() -> Result<()> {
             copy,
             no_copy,
             branch_template,
+            start_dir,
         } => commands::cmd_add(
             &cli,
             name,
@@ -99,6 +102,7 @@ fn main() -> Result<()> {
             copy.as_deref(),
             *no_copy,
             branch_template.as_deref(),
+            start_dir.as_deref(),
         ),
         Commands::List { json, verbose } => commands::cmd_list(&cli, *json, *verbose),
         Commands::Path { name } => commands::cmd_path(&cli, name),
